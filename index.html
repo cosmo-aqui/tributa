@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual RTC 2027 — Cancelamento, ajustes e pagamento antecipado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0A0E1A; --ink2:#1C2233; --mute:#5A6278; --line:#E2E6EF; --line2:#CBD3E3;
+  --paper:#FFFFFF; --soft:#F5F7FB; --sky:#EAF0FD; --sky2:#D6E2FB;
+  --blue:#1747D6; --blue-d:#0B2A8A; --navy:#08163F; --blue-l:#4F7BF0;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0;line-height:1.15}
+a{color:var(--blue)}
+button{font:inherit;cursor:pointer}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em}
+
+/* ===== layout ===== */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:12px 28px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;font-size:15px}
+.brand i{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--blue),var(--navy));display:inline-block}
+.brand small{color:var(--mute);font-weight:500;font-family:Inter;font-size:12.5px;margin-left:4px}
+.prog{flex:1;height:3px;background:var(--line);border-radius:3px;overflow:hidden;max-width:420px;margin-left:auto}
+.prog b{display:block;height:100%;width:0;background:var(--blue);transition:width .35s}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;font-size:13.5px;font-weight:600}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+
+.wrap{display:grid;grid-template-columns:270px 1fr;min-height:calc(100vh - 57px)}
+nav.side{border-right:1px solid var(--line);padding:22px 14px 40px;position:sticky;top:57px;height:calc(100vh - 57px);overflow:auto;background:var(--soft)}
+.part{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:18px 10px 8px}
+.part:first-child{margin-top:4px}
+.part.ads{color:var(--blue)}
+.nv{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:10px;color:var(--ink2);font-size:13.8px;line-height:1.3}
+.nv span{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;color:var(--mute);min-width:20px;font-size:12.5px;padding-top:1px}
+.nv:hover{background:#fff}
+.nv.on{background:var(--ink);color:#fff}
+.nv.on span{color:var(--blue-l)}
+.nv.adsn.on{background:var(--blue)}
+.nv.adsn.on span{color:#fff}
+
+main{padding:40px 56px 90px;max-width:1180px;width:100%}
+.ch{display:none;animation:fade .35s ease}
+.ch.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
+.ch h2{font-size:38px;font-weight:600;margin-bottom:10px}
+.lead{font-size:17.5px;color:var(--ink2);max-width:820px;margin:0 0 28px}
+.lead b{color:var(--ink)}
+h3{font-size:20px;font-weight:600;margin:0 0 10px}
+.sec{margin-top:34px}
+.foot{display:flex;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+
+/* ===== chips ===== */
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:999px;white-space:nowrap;vertical-align:middle}
+.t-rule{background:var(--blue);color:#fff}
+.t-att{background:var(--ink);color:#fff}
+.t-open{background:#fff;color:var(--blue);border:1.5px dashed var(--blue)}
+.t-fix{background:var(--sky);color:var(--blue-d)}
+.ast{color:var(--blue);font-weight:700}
+
+/* ===== cards ===== */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;background:#fff}
+.card h4{font-size:16.5px;font-weight:600;margin:6px 0 8px}
+.card p{margin:0 0 8px;color:var(--ink2)}
+.card p:last-child{margin-bottom:0}
+.card .src{font-size:12.5px;color:var(--mute);margin-top:10px}
+.card.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card.dark p{color:#D5DAE6}
+.card.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.card.blue p{color:#E4EBFF}
+.card.sky{background:var(--sky);border-color:var(--sky2)}
+.card.open{border:1.5px dashed var(--blue);background:#FBFCFF}
+ul.clean{margin:6px 0 0;padding-left:18px}
+ul.clean li{margin:4px 0;color:var(--ink2)}
+.card.dark ul.clean li{color:#D5DAE6}
+
+/* ===== cover ===== */
+.cover{background:radial-gradient(1200px 500px at 85% -10%,#1E4FE0 0%,transparent 60%),linear-gradient(160deg,var(--navy) 0%,#050913 100%);color:#fff;border-radius:22px;padding:56px 56px 46px;position:relative;overflow:hidden}
+.cover:after{content:"";position:absolute;right:-60px;bottom:-60px;width:360px;height:360px;border:1px solid rgba(255,255,255,.12);border-radius:50%}
+.cover:before{content:"";position:absolute;right:40px;bottom:40px;width:160px;height:160px;border:1px solid rgba(255,255,255,.18);border-radius:50%}
+.cover .kicker{color:#8FB0FF}
+.cover h1{font-size:52px;font-weight:600;max-width:820px}
+.cover h1 em{font-style:normal;color:#8FB0FF}
+.cover p{font-size:18px;color:#C9D3EA;max-width:720px;margin:18px 0 0}
+.meta{display:flex;gap:22px;flex-wrap:wrap;margin-top:30px;font-size:13.5px;color:#AFBCD9}
+.meta b{color:#fff;font-weight:600}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:26px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.nums div{padding:18px 18px;border-right:1px solid var(--line)}
+.nums div:last-child{border-right:0}
+.nums b{display:block;font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:30px;font-weight:600;color:var(--blue)}
+.nums span{font-size:13px;color:var(--mute);line-height:1.35;display:block;margin-top:2px}
+.legend{display:flex;flex-wrap:wrap;gap:14px 26px;margin-top:22px;font-size:13.5px;color:var(--ink2)}
+.legend div{display:flex;align-items:center;gap:8px}
+
+/* ===== timeline ===== */
+.tl{position:relative;margin:10px 0 0;padding-left:0;display:grid;grid-template-columns:repeat(6,1fr);gap:0}
+.tl:before{content:"";position:absolute;left:0;right:0;top:15px;height:2px;background:var(--line2)}
+.tli{position:relative;padding:0 12px 0 0}
+.dot{width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--ink);position:relative;z-index:1;display:grid;place-items:center;font-size:12px;font-weight:700;font-family:"Space Grotesk"}
+.tli.now .dot{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 0 6px var(--sky)}
+.tli.key .dot{background:var(--ink);color:#fff}
+.tli h5{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:15px;margin:12px 0 4px;font-weight:600}
+.tli p{font-size:13.2px;color:var(--ink2);margin:0;line-height:1.45}
+
+/* ===== tables ===== */
+table{width:100%;border-collapse:collapse;font-size:14.3px}
+th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:700;padding:10px 12px;border-bottom:2px solid var(--ink)}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+td b{color:var(--ink)}
+tr.hl td{background:var(--sky)}
+.tbl{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff}
+.tbl table th:first-child,.tbl table td:first-child{padding-left:18px}
+
+/* ===== big statement ===== */
+.vs{display:grid;grid-template-columns:1fr 64px 1fr;align-items:stretch;gap:0;margin-bottom:8px}
+.vs .card{padding:26px}
+.vs .ne{display:grid;place-items:center;font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:34px;font-weight:700;color:var(--blue)}
+
+/* ===== interactive ===== */
+.panel{border:1px solid var(--line);border-radius:18px;padding:26px;background:linear-gradient(180deg,#fff,var(--soft))}
+.q{margin-bottom:18px}
+.q label{display:block;font-weight:600;margin-bottom:8px}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:#fff;padding:8px 16px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button.on{background:var(--ink);color:#fff}
+.res{border-radius:14px;padding:20px 22px;margin-top:6px;transition:all .25s}
+.res.ok{background:var(--sky);border:1px solid var(--sky2)}
+.res.mid{background:var(--blue);color:#fff}
+.res.bad{background:var(--ink);color:#fff}
+.res h4{font-size:22px;margin:4px 0 6px}
+.res p{margin:0;opacity:.92}
+.sim{display:grid;grid-template-columns:1.05fr 1fr;gap:26px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px}
+.field input[type=text],.field input[type=date],.field select{width:100%;padding:11px 13px;border:1px solid var(--line2);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+.field input:focus,.field select:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;margin:8px 0;color:var(--ink2)}
+.chk input{width:17px;height:17px;accent-color:var(--blue)}
+.out{background:var(--ink);color:#fff;border-radius:16px;padding:22px 24px}
+.out .row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:14.5px;color:#C9D1E3}
+.out .row b{color:#fff;font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:17px;font-weight:600;white-space:nowrap}
+.out .big{padding-top:14px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.out .big span{color:#AFC3FF;font-size:13.5px}
+.out .big b{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:38px;font-weight:600;color:#fff;line-height:1}
+.out .note{font-size:12.5px;color:#9AA6C2;margin-top:12px}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--blue-l);width:0;transition:width .35s}
+
+/* tabs */
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:10px 14px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:14.5px}
+.tabs button.on{color:var(--ink);border-color:var(--blue)}
+.tp{display:none}.tp.on{display:block;animation:fade .3s}
+
+/* stepper */
+.steps{display:grid;gap:0;counter-reset:s}
+.st{display:grid;grid-template-columns:40px 1fr;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line2)}
+.st:last-child{border-bottom:0}
+.st .n{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;font-size:14px}
+.st.b .n{background:var(--blue)}
+.st h5{margin:4px 0 3px;font-size:15px;font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600}
+.st p{margin:0;color:var(--ink2);font-size:14.2px}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;align-items:stretch}
+.fl{position:relative;padding:20px 22px 20px 20px;background:#fff;border:1px solid var(--line);margin-right:18px;border-radius:14px}
+.fl:after{content:"→";position:absolute;right:-17px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--blue);font-size:18px}
+.fl:last-child{margin-right:0}.fl:last-child:after{display:none}
+.fl small{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.fl h5{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:16px;margin:6px 0 6px;font-weight:600}
+.fl p{margin:0;font-size:13.6px;color:var(--ink2)}
+.fl.dk{background:var(--ink);border-color:var(--ink)}.fl.dk h5{color:#fff}.fl.dk p{color:#CDD4E4}.fl.dk small{color:#8FB0FF}
+
+/* compare bars */
+.cmp{display:grid;gap:12px}
+.cmpr{display:grid;grid-template-columns:200px 1fr 110px;align-items:center;gap:14px;font-size:14px}
+.cmpr .tr{height:30px;background:var(--soft);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.cmpr .tr i{display:block;height:100%}
+.cmpr b{font-family:"Space Grotesk",Inter,system-ui,sans-serif;text-align:right}
+
+/* Aqui Ads */
+.adsband{background:linear-gradient(135deg,var(--blue) 0%,var(--blue-d) 70%,var(--navy) 100%);color:#fff;border-radius:20px;padding:30px 34px;margin-bottom:26px;display:flex;justify-content:space-between;gap:24px;align-items:flex-end}
+.adsband .kicker{color:#CFE0FF}
+.adsband h2{color:#fff}
+.adsband p{color:#DDE6FF;margin:8px 0 0;max-width:720px}
+.adsband .pill{border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.scen{display:grid;grid-template-columns:320px 1fr;gap:22px}
+.sl{display:grid;gap:8px;align-content:start}
+.sb{text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;font-size:14px;color:var(--ink2);line-height:1.35}
+.sb b{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:13px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;color:var(--ink)}
+.sb.on{border-color:var(--blue);background:var(--sky);color:var(--ink)}
+.sb.on b{background:var(--blue);border-color:var(--blue);color:#fff}
+.sv h3{font-size:24px;margin-bottom:6px}
+.sv .verdict{display:flex;gap:10px;align-items:center;margin:4px 0 18px;flex-wrap:wrap}
+.dodont{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.do{border-left:4px solid var(--blue);background:var(--sky);border-radius:10px;padding:14px 18px}
+.dont{border-left:4px solid var(--ink);background:var(--soft);border-radius:10px;padding:14px 18px}
+.do h5,.dont h5{margin:0 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-family:Inter;font-weight:700}
+.do h5{color:var(--blue)}
+.do ul,.dont ul{margin:0;padding-left:18px}.do li,.dont li{margin:4px 0;font-size:14.2px}
+.why{margin-top:14px;font-size:14px;color:var(--ink2)}
+.why b{color:var(--ink)}
+
+/* checklist */
+.ck{display:flex;gap:12px;align-items:flex-start;padding:13px 4px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+.ck .box{width:22px;height:22px;border:2px solid var(--ink);border-radius:6px;flex:none;margin-top:1px;display:grid;place-items:center;font-size:13px;color:#fff}
+.ck.done .box{background:var(--blue);border-color:var(--blue)}
+.ck.done .box:after{content:"✓"}
+.ck.done .txt{color:var(--mute);text-decoration:line-through}
+.ck .who{margin-left:auto;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}
+
+/* corrections */
+.fx{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px;background:#fff}
+.fx > div{padding:14px 18px}
+.fx .was{background:var(--soft);color:var(--mute);border-right:1px solid var(--line)}
+.fx .was s{color:var(--mute)}
+.fx .now b{color:var(--ink)}
+.fx small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.fx .was small{color:var(--mute)}.fx .now small{color:var(--blue)}
+.fx .src{font-size:12.3px;color:var(--mute);margin-top:6px}
+
+/* legal box */
+details.legal{margin-top:26px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+details.legal summary{cursor:pointer;padding:12px 18px;font-weight:600;font-size:13.5px;color:var(--ink2);list-style:none}
+details.legal summary::-webkit-details-marker{display:none}
+details.legal summary:before{content:"§ ";color:var(--blue);font-weight:700}
+details.legal[open] summary{border-bottom:1px solid var(--line)}
+details.legal .in{padding:12px 18px 16px;font-size:13.5px;color:var(--ink2)}
+details.legal .in a{word-break:break-word}
+
+.srcl{display:grid;gap:0}
+.srcl a{display:grid;grid-template-columns:230px 1fr;gap:16px;padding:13px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.srcl a:hover{background:var(--soft)}
+.srcl a b{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600}
+.srcl a span{color:var(--mute);font-size:14px}
+
+/* ===== presenting ===== */
+body.presenting .wrap{grid-template-columns:1fr}
+body.presenting nav.side{display:none}
+body.presenting main{max-width:1320px;margin:0 auto;padding:34px 64px 80px}
+body.presenting{font-size:17px}
+body.presenting .ch h2{font-size:44px}
+body.presenting .top .brand small{display:none}
+
+@media (max-width:1100px){
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .tl{grid-template-columns:repeat(3,1fr);row-gap:26px}
+  .tl:before{display:none}
+  .flow{grid-template-columns:1fr 1fr;row-gap:16px}
+  .fl:nth-child(2):after{display:none}
+}
+@media (max-width:860px){
+  .wrap{grid-template-columns:1fr}
+  nav.side{position:static;height:auto;display:flex;overflow-x:auto;gap:6px;padding:10px;border-right:0;border-bottom:1px solid var(--line)}
+  nav.side .part{display:none}
+  .nv{white-space:nowrap;width:auto}
+  main{padding:26px 18px 70px}
+  .g2,.g3,.g4,.sim,.scen,.dodont,.vs,.fx{grid-template-columns:1fr}
+  .vs .ne{padding:6px}
+  .nums{grid-template-columns:repeat(2,1fr)}
+  .nums div{border-bottom:1px solid var(--line)}
+  .cover{padding:34px 26px}.cover h1{font-size:34px}
+  .ch h2{font-size:29px}
+  .tl{grid-template-columns:1fr 1fr}
+  .flow{grid-template-columns:1fr}.fl{margin-right:0}.fl:after{display:none}
+  .cmpr{grid-template-columns:120px 1fr 80px}
+  .srcl a{grid-template-columns:1fr}
+  .adsband{flex-direction:column;align-items:flex-start}
+  .top{padding:10px 14px}.prog{display:none}
+}
+
+/* ===== v2: 3 páginas com rolagem vertical ===== */
+.top{gap:18px}
+.ptabs{display:flex;gap:4px;margin:0 auto;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px}
+.ptabs button{border:0;background:transparent;border-radius:999px;padding:8px 16px;font-size:13.5px;font-weight:600;color:var(--ink2);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.ptabs button i{font-style:normal;font-family:"Space Grotesk",Inter,system-ui,sans-serif;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;border:1.5px solid currentColor}
+.ptabs button.on{background:var(--ink);color:#fff}
+.ptabs button.on.ads{background:var(--blue)}
+.page{max-width:1120px;margin:0 auto;padding:34px 40px 70px}
+.pg{display:none;animation:fade .35s ease}.pg.on{display:block}
+.hero{background:radial-gradient(900px 400px at 90% -20%,#1E4FE0 0%,transparent 60%),linear-gradient(160deg,var(--navy) 0%,#050913 100%);color:#fff;border-radius:22px;padding:40px 44px;display:grid;grid-template-columns:1.25fr 1fr;gap:34px;align-items:end;position:relative;overflow:hidden}
+.hero.ads{background:linear-gradient(135deg,var(--blue) 0%,var(--blue-d) 65%,var(--navy) 100%)}
+.hero .kicker{color:#8FB0FF}.hero.ads .kicker{color:#D3E1FF}
+.hero h1{font-size:44px;font-weight:600}
+.hero p{color:#C9D3EA;font-size:16.5px;margin:14px 0 0;max-width:560px}
+.hero.ads p{color:#E1E9FF}
+.hnums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hnums div{border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:14px 14px;background:rgba(255,255,255,.04)}
+.hnums b{display:block;font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:28px;font-weight:600;color:#fff;line-height:1.05}
+.hnums span{display:block;font-size:12.3px;color:#B9C5E2;margin-top:6px;line-height:1.35}
+.block{margin-top:46px}
+.bh{display:flex;align-items:baseline;gap:14px;margin-bottom:16px}
+.bh .no{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;color:var(--blue);font-size:15px;border:1.5px solid var(--blue);border-radius:999px;padding:2px 10px}
+.bh h2{font-size:28px;font-weight:600}
+.bsub{color:var(--ink2);margin:-6px 0 18px;max-width:780px;font-size:15.5px}
+.gold{display:grid;grid-template-columns:1fr 54px 1fr;gap:0;align-items:stretch}
+.gold .card{padding:20px 22px}
+.gold .ne{display:grid;place-items:center;font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:30px;font-weight:700;color:var(--blue)}
+.mini{font-size:13px;color:var(--mute);margin-top:8px}
+.nextp{display:flex;justify-content:flex-end;margin-top:46px;padding-top:20px;border-top:1px solid var(--line)}
+.srcs{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;margin-top:4px}
+.srcs a{text-decoration:none;color:var(--ink2);font-size:13.5px;padding:4px 0}
+.srcs a b{color:var(--ink)}
+.flow.f3{grid-template-columns:repeat(3,1fr)}
+body.presenting .page{max-width:1280px}
+body.presenting .ptabs button{font-size:14.5px}
+@media (max-width:980px){
+  .ptabs button span{display:none}
+  .hero{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .top{flex-wrap:wrap}.ptabs{order:3;width:100%;justify-content:flex-start;overflow-x:auto}.ptabs button{padding:7px 10px}
+  .ptabs button span{display:inline;font-size:12px}
+  .page{padding:22px 16px 60px}
+  .hero{padding:28px 22px}.hero h1{font-size:32px}
+  .hnums{grid-template-columns:1fr 1fr 1fr}.hnums b{font-size:22px}
+  .gold{grid-template-columns:1fr}.gold .ne{padding:4px}
+  .flow.f3{grid-template-columns:1fr}
+  .srcs{grid-template-columns:1fr}
+  .bh h2{font-size:23px}
+}
+
+/* ===== v3: fio condutor ===== */
+.journey{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0 0 22px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.journey button{border:0;background:#fff;text-align:left;padding:14px 18px;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;border-right:1px solid var(--line);color:var(--mute);font-size:13.2px;line-height:1.3}
+.journey button:last-child{border-right:0}
+.journey button b{display:block;color:var(--ink2);font-size:14.5px;font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600}
+.journey button i{font-style:normal;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--mute)}
+.journey button.on{background:var(--ink);color:#C9D1E3}.journey button.on b{color:#fff}.journey button.on i{background:var(--blue);border-color:var(--blue);color:#fff}
+.journey button.on.ads{background:var(--blue)}.journey button.on.ads i{background:#fff;color:var(--blue);border-color:#fff}
+.journey button.done i{background:var(--sky);border-color:var(--sky2);color:var(--blue)}
+.bridge{display:flex;gap:14px;align-items:flex-start;margin:30px 0 0;padding:14px 18px;border-left:3px solid var(--blue);background:linear-gradient(90deg,var(--sky),transparent);border-radius:0 12px 12px 0;color:var(--ink2);font-size:15px}
+.bridge b{color:var(--ink)}
+.bridge .arr{font-family:"Space Grotesk",Inter,system-ui,sans-serif;color:var(--blue);font-weight:700}
+.endbridge{margin-top:46px;padding:26px 28px;border-radius:18px;background:var(--ink);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.endbridge p{margin:0;color:#C9D1E3;font-size:15.5px;max-width:640px}
+.endbridge p b{color:#fff}
+.endbridge .btn{background:var(--blue);border-color:var(--blue);white-space:nowrap}
+.endbridge .btn:hover{background:#fff;color:var(--ink);border-color:#fff}
+.sgrp{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:8px 2px 2px}
+.sgrp:first-child{margin-top:0}
+.golink{display:inline-flex;align-items:center;gap:6px;margin-top:14px;border:1px solid var(--blue);color:var(--blue);background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}
+.golink:hover{background:var(--blue);color:#fff}
+.dec{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:#fff;margin-bottom:12px}
+.dec .dn{width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;font-size:17px}
+.dec h4{font-size:17px;margin:2px 0 10px;font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600}
+.dec .dg{display:grid;grid-template-columns:1fr 1fr 170px;gap:16px}
+.dec .dg small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:4px}
+.dec .dg div{font-size:14px;color:var(--ink2)}
+.dec .who{font-weight:600;color:var(--ink)}
+@media (max-width:860px){
+  .journey{grid-template-columns:1fr}.journey button{border-right:0;border-bottom:1px solid var(--line)}
+  .endbridge{flex-direction:column;align-items:flex-start}
+  .dec{grid-template-columns:1fr}.dec .dg{grid-template-columns:1fr}
+}
+
+/* ===== v4: explicação das notas ===== */
+.whatis{border:1px solid var(--line);border-radius:18px;padding:22px 24px;background:#fff;margin-bottom:18px}
+.whatis h3{font-size:19px;margin-bottom:4px}
+.whatis .sub{color:var(--ink2);font-size:14.5px;margin:0 0 16px}
+.notes{display:grid;grid-template-columns:1fr 46px 1fr;align-items:stretch}
+.nt{position:relative;border:1.5px solid var(--ink);border-radius:12px;padding:16px 18px 14px;background:linear-gradient(180deg,#fff,var(--soft))}
+.nt:before{content:"";position:absolute;top:-1.5px;right:18px;width:42px;height:6px;background:var(--blue);border-radius:0 0 4px 4px}
+.nt.b{border-color:var(--blue)}
+.nt small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.nt h5{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:17px;margin:4px 0 8px;font-weight:600}
+.nt p{margin:3px 0;font-size:13.8px;color:var(--ink2)}
+.nt p b{color:var(--ink)}
+.nt .amt{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;font-size:20px;color:var(--ink);margin-top:8px}
+.notes .ar{display:grid;place-items:center;color:var(--blue);font-weight:700;font-size:20px}
+.ex{font-size:13px;color:var(--mute);margin-top:6px;border-top:1px dashed var(--line2);padding-top:8px}
+@media (max-width:760px){.notes{grid-template-columns:1fr}.notes .ar{padding:6px;transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><i></i>Manual RTC 2027</div>
+  <nav class="ptabs" id="ptabs">
+    <button data-p="0" class="on"><i>1</i><span>Fechar a venda</span></button>
+    <button data-p="1"><i>2</i><span>Quando a venda muda</span></button>
+    <button data-p="2" class="ads"><i>3</i><span>Aqui Ads na prática</span></button>
+  </nav>
+  <button class="btn" id="pres">Apresentar</button>
+</header>
+
+<div class="page">
+
+<!-- =================== PÁGINA 1 · FECHAR A VENDA =================== -->
+<section class="pg on" data-t="Fechar a venda">
+
+  <div class="hero">
+    <div>
+      <div class="kicker">Página 1 de 3 · Fechar a venda</div>
+      <h1>O imposto começa na negociação</h1>
+      <p>Antes de a campanha ir ao ar, três escolhas da venda já definem o imposto: <b style="color:#fff">o preço</b>, <b style="color:#fff">o que se dá de bônus</b> e <b style="color:#fff">quando o cliente paga</b>. Esta página percorre as três, nessa ordem.</p>
+    </div>
+    <div class="hnums">
+      <div><b>11,2%<sup class="ast" style="color:#8FB0FF">*</sup></b><span>CBS cobrada a partir de 1º/01/2027</span></div>
+      <div><b>31 dias</b><span>limite de um teste gratuito</span></div>
+      <div><b>5 dias</b><span>para emitir a nota de adiantamento</span></div>
+    </div>
+  </div>
+
+  <!-- A · PREÇO -->
+  <div class="block">
+    <div class="bh"><span class="no">1</span><h2>O preço: vale o imposto do ano em que o serviço termina</h2></div>
+    <p class="bsub">O imposto é calculado quando o serviço termina, e não quando a venda é fechada. Uma campanha vendida em 2026 que termina em 2027 paga as alíquotas de 2027.</p>
+    <div class="panel">
+      <p style="margin:0 0 14px;font-weight:600">Exemplo: campanha de R$ 1.000 vendida em dezembro de 2026</p>
+      <div class="cmp">
+        <div class="cmpr"><span>Se terminasse em 2026<br><small style="color:var(--mute)">ano-teste: CBS 0,9% + IBS 0,1%</small></span><div class="tr"><i style="width:8.8%;background:var(--line2)"></i></div><b>R$ 10</b></div>
+        <div class="cmpr"><span><b>Terminando em 2027</b><br><small style="color:var(--mute)">CBS 11,2%* + IBS 0,1%</small></span><div class="tr"><i style="width:100%;background:var(--blue)"></i></div><b style="color:var(--blue)">R$ 113*</b></div>
+      </div>
+      <p class="mini">Em 2026, o imposto da nota é só de teste: quem cumpre as obrigações não recolhe. Em 2027, a CBS passa a ser cobrada de verdade. Se o cliente pagou em 2026 e houve PIS/Cofins sobre esse valor, a contabilidade precisa avaliar o risco de pagar duas vezes.</p>
+    </div>
+  </div>
+
+  <div class="bridge"><span class="arr">→</span><div>Definido o preço, muitas vendas incluem um <b>agrado para fechar o negócio</b>: mais inserções, um período de teste, um presente. Isso também pode ter imposto.</div></div>
+
+  <!-- B · BÔNUS -->
+  <div class="block">
+    <div class="bh"><span class="no">2</span><h2>O bônus: dar a mais também pode ter imposto</h2></div>
+    <p class="bsub">Para a lei, “grátis” não significa “sem imposto”. Depende do que é dado e de como aparece na nota.</p>
+    <div class="grid g2" style="align-items:start">
+      <div class="panel" id="clf"></div>
+      <div class="grid" style="gap:10px">
+        <div class="card"><span class="tag t-rule">Bonificação</span><p style="margin-top:8px">Entregar <b>mais do próprio serviço no lugar de um desconto</b>, como inserções extras. Fica sem imposto se estiver <b>na mesma nota da venda</b> e não depender de meta ou renovação.</p></div>
+        <div class="card"><span class="tag t-att">Brinde</span><p style="margin-top:8px">Algo que a empresa <b>não vende</b>, dado de presente com fim promocional. Paga imposto.</p></div>
+        <div class="card open"><span class="tag t-open">Amostra grátis</span><p style="margin-top:8px">Teste do próprio serviço, de valor baixo, por <b>até 31 dias</b>. Não paga imposto, mas as condições ainda serão regulamentadas.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bridge"><span class="arr">→</span><div>Fechada a proposta, falta o pagamento. Se o cliente <b>paga antes de a campanha terminar</b>, o imposto vem junto com o dinheiro.</div></div>
+
+  <!-- C · RECEBIMENTO -->
+  <div class="block">
+    <div class="bh"><span class="no">3</span><h2>O recebimento: pagou antes, emite a nota de adiantamento</h2></div>
+    <div class="whatis">
+      <h3>Que nota é essa?</h3>
+      <p class="sub">Quando o cliente paga antes, a campanha passa a ter <b>duas notas</b>: uma para o dinheiro que entrou e outra para o serviço prestado.</p>
+      <div class="notes">
+        <div class="nt b"><small>Nota 1 · no pagamento</small><h5>Nota de adiantamento</h5><p><b>Para quê:</b> registrar o valor recebido antes do serviço e antecipar o imposto sobre ele.</p><p><b>Quando:</b> em até 5 dias do pagamento.</p><div class="amt">R$ 1.000 recebidos</div></div>
+        <div class="ar">→</div>
+        <div class="nt"><small>Nota 2 · no fim da campanha</small><h5>Nota do serviço</h5><p><b>Para quê:</b> a nota normal da campanha, com o valor total. É nela que o imposto final é acertado.</p><p><b>Quando:</b> ao terminar a veiculação.</p><div class="amt">R$ 1.000 de campanha</div></div>
+      </div>
+      <p class="ex">Na nota de produto (NF-e), a nota de adiantamento é a “nota de débito de pagamento antecipado”. Na nota de serviço (NFS-e), o modelo já está previsto, mas ainda não funciona. Se a campanha termina em até 5 dias do pagamento, basta a nota do serviço.</p>
+    </div>
+    <div class="flow f3">
+      <div class="fl"><small>Cliente pagou</small><h5>O imposto é antecipado</h5><p>Sobre o valor recebido, com a alíquota da data do pagamento ou da emissão da nota, o que vier primeiro.</p></div>
+      <div class="fl"><small>Em até 5 dias</small><h5>Emite a nota de adiantamento</h5><p>Sem passar do dia 3 do mês seguinte. Pode ser emitida antes de o dinheiro entrar.</p></div>
+      <div class="fl dk"><small>Campanha terminou</small><h5>Acerto final</h5><p>O imposto é recalculado com a alíquota do fim do serviço. Se a campanha não acontecer, valem as regras de cancelamento (página 2).</p></div>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <h3 style="margin-bottom:14px">Calculadora: preciso emitir a nota de adiantamento?</h3>
+      <div class="sim">
+        <div>
+          <div class="field"><label>Data do pagamento</label><input type="date" id="ap" value="2027-02-10"></div>
+          <div class="field"><label>Data em que a campanha termina</label><input type="date" id="af" value="2027-03-20"></div>
+          <p style="font-size:12.8px;color:var(--mute);margin:0">Em dias corridos. Se o pagamento for parcelado, faça uma conta para cada parcela.</p>
+        </div>
+        <div class="res" id="ares"></div>
+      </div>
+    </div>
+    <p class="mini"><span class="tag t-open">Em aberto</span> Na nota de serviço (NFS-e), a nota de adiantamento já está prevista no modelo, mas ainda não tem data para funcionar. Até lá, siga a orientação do fiscal.</p>
+  </div>
+
+  <details class="legal"><summary>Base legal desta página</summary><div class="in">
+    <b>Preço:</b> LC 214/2025, art. 10, §1º, III (o serviço se considera fornecido no término) e §4º (recálculo no fornecimento); art. 347 (CBS de 2027 = alíquota de referência − 0,1 p.p.); art. 344 (IBS de 0,1% em 2027); art. 348, §1º (em 2026, dispensa do recolhimento para quem cumpre as obrigações acessórias).<br>
+    <b>Bônus:</b> LC 214, art. 5º, II e §1º, I (bonificação na nota e sem evento posterior fica fora da incidência). Regulamento da CBS (Decreto 12.955/2026), art. 5º, §1º, I (brinde, com redação do Decreto 13.194/2026) e II (bonificação); art. 6º, §4º, II (amostra grátis de serviço: até 31 dias corridos, com requisitos em ato conjunto RFB/CGIBS).<br>
+    <b>Recebimento:</b> LC 214, art. 10, §4º e §5º, com redação da LC 227/2026. Regulamento da CBS, art. 11, §§5º-A a 5º-E (prazo de 5 dias, limite do 3º dia do período seguinte, dispensa quando o serviço termina em até 5 dias do pagamento, emissão antes do pagamento), com redação do Decreto 13.194/2026; mesma regra no Regulamento do IBS (Res. CGIBS 23/2026).<br>
+    <span class="ast">*</span> CBS de 11,2% = referência de 11,3% calculada pelo TCU, pendente de resolução do Senado (prazo de 15/12/2026), menos 0,1 p.p.</div></details>
+
+  <div class="endbridge"><p>Venda fechada, nota emitida. <b>E se o cliente desistir, pedir reembolso ou mudar a campanha?</b> O primeiro impulso é cancelar a nota, e é aí que mora a multa.</p><button class="btn" data-go="1">Página 2: Quando a venda muda →</button></div>
+</section>
+
+<!-- =================== PÁGINA 2 · QUANDO A VENDA MUDA =================== -->
+<section class="pg" data-t="Quando a venda muda">
+
+  <div class="hero">
+    <div>
+      <div class="kicker">Página 2 de 3 · Quando a venda muda</div>
+      <h1>Desistiu? Não cancele a nota sem antes testar</h1>
+      <p>A partir de 2027, cancelar a nota no momento errado gera multa alta, mesmo quando a desistência é legítima. Esta página mostra quando pode, quanto custa errar e o que fazer no lugar.</p>
+    </div>
+    <div class="hnums">
+      <div><b>66%</b><span>do tributo de referência, se cancelar depois do serviço prestado</span></div>
+      <div><b>33%</b><span>se cancelar depois do prazo de cancelamento</span></div>
+      <div><b>≈ 22%</b><span>do valor da nota: o custo real da multa de 66%<sup class="ast" style="color:#8FB0FF">*</sup></span></div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="bh"><span class="no">1</span><h2>A regra de ouro</h2></div>
+    <div class="gold">
+      <div class="card dark"><span class="tag" style="background:#fff;color:var(--ink)">O negócio</span><h4 style="font-size:19px;margin-top:10px">Desfazer a venda</h4><p>O cliente desistiu, pediu reembolso ou mudou o pedido. Isso se resolve com uma <b style="color:#fff">nota de crédito</b>, que desfaz o valor sem apagar a nota original.</p></div>
+      <div class="ne">≠</div>
+      <div class="card blue"><span class="tag" style="background:#fff;color:var(--blue)">A nota</span><h4 style="font-size:19px;margin-top:10px">Cancelar a nota fiscal</h4><p>Apagar a nota emitida. Só é permitido <b style="color:#fff">dentro do prazo</b> e <b style="color:#fff">antes de o serviço ser prestado</b>.</p></div>
+    </div>
+  </div>
+
+  <div class="bridge"><span class="arr">→</span><div>Então, antes de qualquer cancelamento, responda às <b>duas perguntas</b> abaixo.</div></div>
+
+  <div class="block">
+    <div class="bh"><span class="no">2</span><h2>Teste: posso cancelar?</h2></div>
+    <div class="panel">
+      <div class="grid g2">
+        <div class="q"><label>1. O serviço já foi prestado?</label>
+          <div class="seg" id="q1"><button data-v="n" class="on">Não</button><button data-v="s">Sim</button></div>
+          <p style="font-size:12.8px;color:var(--mute);margin:8px 0 0">Em contrato parcelado, responda “sim” se alguma parcela já venceu ou foi paga.</p></div>
+        <div class="q"><label>2. A nota ainda está no prazo de cancelamento?</label>
+          <div class="seg" id="q2"><button data-v="s" class="on">Sim</button><button data-v="n">Não</button></div>
+          <p style="font-size:12.8px;color:var(--mute);margin:8px 0 0">O prazo varia conforme o emissor da nota. Na dúvida, confirme com o fiscal.</p></div>
+      </div>
+      <div class="res ok" id="tree"></div>
+    </div>
+  </div>
+
+  <div class="bridge"><span class="arr">→</span><div>Se o teste deu multa, veja <b>quanto ela custaria</b> numa nota real.</div></div>
+
+  <div class="block">
+    <div class="bh"><span class="no">3</span><h2>Quanto custa cancelar errado</h2></div>
+    <p class="bsub">A multa é calculada sobre o <b>tributo de referência</b>, de 33,9%<sup class="ast">*</sup> do valor da nota, muito acima do imposto efetivamente cobrado em 2027.</p>
+    <div class="sim">
+      <div>
+        <div class="field"><label>Valor da nota (R$)</label><input type="text" id="mv" value="1.000,00" inputmode="decimal"></div>
+        <div class="field"><label>O que aconteceu</label>
+          <select id="mt"><option value="0.66">Cancelou depois do serviço prestado (66%)</option><option value="0.33">Cancelou depois do prazo, antes do serviço (33%)</option></select></div>
+        <div class="field"><label>Como a multa será paga</label>
+          <select id="mr"><option value="0">Sem desconto</option><option value="1">À vista, no prazo de defesa</option><option value="2">Parcelada, no prazo de defesa</option></select></div>
+        <label class="chk"><input type="checkbox" id="mre"> Já aconteceu nos últimos 3 anos (reincidência: +50%)</label>
+        <label class="chk"><input type="checkbox" id="mpn"> Empresa no PNCT ou com bons antecedentes (desconto maior)</label>
+      </div>
+      <div class="out">
+        <div class="row"><span>Tributo de referência</span><b id="o1">—</b></div>
+        <div class="row"><span>Multa</span><b id="o2">—</b></div>
+        <div class="row"><span>Desconto</span><b id="o3">—</b></div>
+        <div class="big"><span>Multa a pagar<br><small id="o5" style="color:#9AA6C2"></small></span><b id="o4">—</b></div>
+        <div class="bar"><i id="ob"></i></div>
+        <div class="note"><span class="ast">*</span> CBS de 11,3% + IBS de 22,6% (o dobro), se o Senado confirmar 11,3%.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bridge"><span class="arr">→</span><div>Se não pode cancelar, a venda ainda pode ser desfeita. Só que <b>por outro caminho</b>.</div></div>
+
+  <div class="block">
+    <div class="bh"><span class="no">4</span><h2>Não posso cancelar. E agora?</h2></div>
+    <p class="bsub">A nota original continua valendo. O ajuste é feito por uma <b>segunda nota, ligada à original</b>, e o tipo depende do motivo.</p>
+    <div class="grid g3">
+      <div class="card"><span class="tag t-rule">Desistência ou reembolso</span><h4>Nota de crédito</h4><p>Nota fiscal no valor devolvido, que reduz ou zera a nota original. Se o cliente aproveitou crédito dessa nota, ele o desfaz.</p><p class="ex">Ex.: nota de R$ 1.000, reembolso de R$ 300 → nota de crédito de R$ 300.</p><p class="mini"><span class="tag t-open">Em aberto</span> Na nota de serviço (NFS-e), a nota de crédito para desistência e reembolso ainda não existe.</p></div>
+      <div class="card"><span class="tag t-rule">Valor aumentou</span><h4>Nota complementar</h4><p>Nota fiscal só pela diferença, ligada à nota original.</p><p class="ex">Ex.: nota de R$ 1.000 que passou para R$ 1.200 → nota complementar de R$ 200.</p><p class="mini">Na NFS-e, confirme o formato com o fiscal.</p></div>
+      <div class="card"><span class="tag t-open">Nota com erro</span><h4>Nota substituta</h4><p>Uma nota nova e correta toma o lugar da nota errada, mesmo depois do serviço. Ainda depende de regulamentação da Receita e do Comitê Gestor.</p></div>
+    </div>
+    <div class="card sky" style="margin-top:16px"><span class="tag t-att">Atenção</span> Devolver o dinheiro no cartão ou no Pix <b>não desfaz o imposto</b>. Só a nota fiscal (de crédito) faz isso.</div>
+  </div>
+
+  <div class="bridge"><span class="arr">→</span><div>E se a empresa errar por ter entendido a regra de outro jeito? Para isso existe o <b>PNCT</b>, com limites.</div></div>
+
+  <div class="block">
+    <div class="bh"><span class="no">5</span><h2>O PNCT protege?</h2></div>
+    <div class="grid g2">
+      <div class="card"><span class="tag t-rule">Protege</span><h4>Dúvida real de interpretação</h4><p>Se a regra não era clara, a empresa agiu de boa-fé e documentou o raciocínio, o programa afasta a multa. Todas as empresas estão inscritas automaticamente para 2027.</p></div>
+      <div class="card dark"><span class="tag" style="background:#fff;color:var(--ink)">Não protege</span><h4 style="color:#fff">Erro em regra clara</h4><p>Cancelar a nota depois do serviço prestado está escrito na lei. Não é dúvida, então a multa vem. O programa só aumenta o desconto no pagamento.</p></div>
+    </div>
+  </div>
+
+  <details class="legal"><summary>Base legal desta página</summary><div class="in">
+    <b>Multas:</b> LC 214/2025, art. 341-G, XVII, “a” (66%, cancelamento após o fato gerador) e “b” (33%, após o prazo); §§1º e 2º (reincidência: +50% em 3 anos); §5º (tributo de referência de 2027 a 2032: alíquota de referência da CBS + o dobro dela para o IBS). Art. 341-H (desconto de 50% à vista e 40% parcelado no prazo de impugnação; 60% e 50% com PNCT ou bons antecedentes).<br>
+    <b>Serviço prestado:</b> LC 214, art. 10, §1º, III (término do serviço) e §3º (execução continuada ou fracionada: parcela exigível ou paga, o que vier primeiro).<br>
+    <b>Ajustes:</b> Regulamento da CBS, art. 57 (documento fiscal no desfazimento da operação, antes ou depois do fornecimento) e art. 61-A (substituição, pendente de ato conjunto). NT 009 da NFS-e: a nota de crédito só tem os tipos 01 (multa e juros) e 05 (sucessão), e as notas de ajuste não constam do cronograma de implantação.<br>
+    <b>PNCT:</b> Ato Conjunto RFB/CGIBS 9/2026, arts. 3º, 6º e 13.</div></details>
+
+  <div class="endbridge"><p>Essas são as regras gerais. <b>Agora, como elas se aplicam a cada situação do dia a dia do Aqui Ads</b> e o que a empresa ainda precisa decidir.</p><button class="btn" data-go="2">Página 3: Aqui Ads na prática →</button></div>
+</section>
+
+<!-- =================== PÁGINA 3 · AQUI ADS =================== -->
+<section class="pg" data-t="Aqui Ads na prática">
+
+  <div class="hero ads">
+    <div>
+      <div class="kicker">Página 3 de 3 · Aqui Ads</div>
+      <h1>Aqui Ads na prática</h1>
+      <p>As regras das páginas 1 e 2 aplicadas a cada situação real da venda de mídia, na ordem em que acontecem: na venda e depois da nota.</p>
+    </div>
+    <div class="hnums">
+      <div><b>8</b><span>situações do dia a dia</span></div>
+      <div><b>5</b><span>decisões internas pendentes</span></div>
+      <div><b>1</b><span>regra: na dúvida, não cancele a nota</span></div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="bh"><span class="no">1</span><h2>Escolha a situação</h2></div>
+    <div class="card sky" style="margin-bottom:18px"><span class="tag t-att">Antes de tudo</span> Se a campanha é cobrada em <b>parcelas</b>, o serviço pode ser considerado prestado quando a parcela vence ou é paga, antes de a veiculação terminar. Leitura segura: <b>parcela paga ou vencida = não cancelar a nota</b>.</div>
+    <div class="scen">
+      <div class="sl" id="slist"></div>
+      <div class="sv" id="sview"></div>
+    </div>
+  </div>
+
+  <div class="bridge"><span class="arr">→</span><div>Em algumas situações a lei não dá a resposta completa. Nesses pontos, <b>a empresa precisa escolher uma regra própria</b>. Sem ela, cada vendedor faria de um jeito.</div></div>
+
+  <div class="block">
+    <div class="bh"><span class="no">2</span><h2>O que a empresa precisa decidir</h2></div>
+    <p class="bsub">São escolhas internas, não regras do governo. Cada uma tem uma pergunta, o motivo de importar, as opções e quem decide. Até a decisão sair, siga a opção mais conservadora.</p>
+    <div id="decs"></div>
+  </div>
+
+  <div class="block">
+    <div class="card open"><span class="tag t-open">Aguardando o governo</span><ul class="clean">
+      <li><b>Alíquota da CBS 2027:</b> o Senado decide até 15/12. O TCU calculou 11,3%.</li>
+      <li><b>NFS-e de crédito</b> (desistência e reembolso) e <b>NFS-e de adiantamento:</b> sem data para funcionar.</li>
+      <li><b>Nota substituta</b> (correção de erro) e <b>condições do teste grátis:</b> dependem de ato da Receita e do Comitê Gestor.</li></ul></div>
+  </div>
+
+  <details class="legal"><summary>Base legal e fontes oficiais</summary><div class="in">
+    LC 214/2025, art. 5º; art. 10, §§1º, 3º, 4º e 5º; art. 11, X e §11 (cessão de espaço para publicidade: local é o domicílio de quem contrata); art. 341-G. Regulamento da CBS, arts. 5º, 6º, 11, 57 e 61-A. NT 009 da NFS-e. O ISS segue a legislação municipal em 2027.
+    <div class="srcs" style="margin-top:10px">
+      <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp214compilado.htm" target="_blank" rel="noopener"><b>LC 214/2025</b> · Planalto</a>
+      <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp227.htm" target="_blank" rel="noopener"><b>LC 227/2026</b> · Planalto</a>
+      <a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/D12955.htm" target="_blank" rel="noopener"><b>Regulamento da CBS</b> (Decreto 12.955) · Planalto</a>
+      <a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d13194.htm" target="_blank" rel="noopener"><b>Decreto 13.194/2026</b> · Planalto</a>
+      <a href="https://cgibs.gov.br/regulamentos" target="_blank" rel="noopener"><b>Regulamento do IBS</b> (Res. CGIBS 6 e 23) · CGIBS</a>
+      <a href="https://cgibs.gov.br/upload/arquivos/202612/01174348-ato-conjunto-rfb-cgibs-9-01-12-docx.pdf" target="_blank" rel="noopener"><b>PNCT</b> (Ato Conjunto 9/2026) · CGIBS</a>
+      <a href="https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc" target="_blank" rel="noopener"><b>NT 009 da NFS-e</b> · Portal NFS-e</a>
+      <a href="https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009" target="_blank" rel="noopener"><b>Cronograma da NT 009</b> · Portal NFS-e</a>
+      <a href="https://portal.tcu.gov.br/imprensa/noticias/presidente-do-tcu-entrega-ao-senado-acordao-sobre-aliquota-de-referencia-da-cbs" target="_blank" rel="noopener"><b>Alíquota de referência</b> · TCU</a>
+      <a href="https://www12.senado.leg.br/noticias/materias/2026/10/28/reforma-tributaria-tcu-calcula-aliquota-da-cbs-em-11-3-para-2027" target="_blank" rel="noopener"><b>CBS 2027</b> · Agência Senado</a>
+    </div></div></details>
+
+  <div class="nextp"><button class="btn ghost" data-go="0">↺ Voltar ao início</button></div>
+</section>
+
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const pgs=$$('.pg'), tabs=$$('#ptabs button'); let cur=0;
+function go(i){ i=Math.max(0,Math.min(pgs.length-1,i)); cur=i;
+  pgs.forEach((p,k)=>p.classList.toggle('on',k===i)); tabs.forEach(t=>t.classList.toggle('on',+t.dataset.p===i));
+  window.scrollTo({top:0,behavior:'instant'}); try{history.replaceState(null,'','#'+(i+1))}catch(e){} }
+tabs.forEach(t=>t.onclick=()=>go(+t.dataset.p));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b) go(+b.dataset.go);});
+document.addEventListener('keydown',e=>{const t=e.target.tagName; if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
+  if(e.key==='ArrowRight')go(cur+1); if(e.key==='ArrowLeft')go(cur-1);});
+const pb=$('#pres');
+pb.onclick=async()=>{const on=!document.body.classList.contains('presenting');
+  document.body.classList.toggle('presenting',on); pb.textContent=on?'Sair':'Apresentar';
+  $$('details.legal').forEach(d=>d.open=on);
+  try{ if(on&&document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); else if(!on&&document.fullscreenElement) await document.exitFullscreen(); }catch(e){} };
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement&&document.body.classList.contains('presenting')){document.body.classList.remove('presenting');pb.textContent='Apresentar';$$('details.legal').forEach(d=>d.open=false);} });
+
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pct=v=>(v*100).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%';
+const parse=s=>{s=String(s).replace(/[^\d,.-]/g,''); if(s.includes(',')) s=s.replace(/\./g,'').replace(',','.'); const n=parseFloat(s); return isNaN(n)?0:n;};
+function seg(id,cb){ const el=$('#'+id); el.querySelectorAll('button').forEach(b=>b.onclick=()=>{el.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cb();}); }
+const val=id=>$('#'+id+' button.on').dataset.v;
+
+/* decision tree */
+function tree(){ const fg=val('q1'), pz=val('q2'), r=$('#tree'); let cls,tag,h,p;
+  if(fg==='n'&&pz==='s'){cls='ok';tag='<span class="tag t-rule">Sem multa</span>';h='Pode cancelar a nota';p='Desfaça também a venda e devolva o valor recebido. Se o cliente aproveitou crédito dessa nota, ele precisa desfazê-lo.';}
+  else if(fg==='n'&&pz==='n'){cls='mid';tag='<span class="tag" style="background:#fff;color:var(--blue)">Multa de 33%</span>';h='Não cancele: o prazo já passou';p='Mantenha a nota e desfaça a venda com uma nota de crédito (item 4).';}
+  else {cls='bad';tag='<span class="tag" style="background:var(--blue);color:#fff">Multa de 66%</span>';h='Não cancele: o serviço já foi prestado';p=(pz==='s'?'Estar dentro do prazo não livra da multa. ':'')+'Mantenha a nota e faça o ajuste com uma nota de crédito (item 4).';}
+  r.className='res '+cls; r.innerHTML=tag+'<h4>'+h+'</h4><p>'+p+'</p>'; }
+seg('q1',tree); seg('q2',tree); tree();
+
+/* fine simulator (2027) */
+const RED=[[0,0],[.5,.6],[.4,.5]];
+function sim(){ const v=parse($('#mv').value), p=+$('#mt').value, re=$('#mre').checked, pn=$('#mpn').checked, ri=+$('#mr').value;
+  const tr=v*0.339, pp=p*(re?1.5:1), base=tr*pp, red=RED[ri][pn?1:0], fin=base*(1-red);
+  $('#o1').textContent=brl(tr)+'*'; $('#o2').textContent=pct(pp)+' → '+brl(base);
+  $('#o3').textContent=red?('− '+pct(red)):'—'; $('#o4').textContent=brl(fin);
+  $('#o5').textContent=v?('= '+pct(fin/v)+' do valor da nota'):'';
+  $('#ob').style.width=Math.min(100,v?fin/v*100/0.34:0)+'%'; }
+['mv','mt','mr','mre','mpn'].forEach(id=>{$('#'+id).addEventListener('input',sim);$('#'+id).addEventListener('change',sim);});
+$('#mv').addEventListener('blur',()=>{$('#mv').value=parse($('#mv').value).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});});
+sim();
+
+/* advance calculator */
+const fmt=d=>d.toLocaleDateString('pt-BR',{timeZone:'UTC'});
+function adv(){ const a=$('#ap').value, f=$('#af').value, r=$('#ares'); if(!a||!f){r.className='res ok';r.innerHTML='<p>Informe as duas datas.</p>';return;}
+  const P=new Date(a+'T00:00:00Z'), F=new Date(f+'T00:00:00Z'), d=Math.round((F-P)/864e5);
+  const x=(P.getUTCFullYear()===2026&&F.getUTCFullYear()>=2027)?'<p style="margin-top:10px"><b>Atravessa o ano:</b> o imposto final usa as alíquotas de 2027 (item 1).</p>':'';
+  if(d<0){r.className='res ok';r.innerHTML='<span class="tag t-rule">Não é antecipação</span><h4>Pagamento depois da campanha</h4><p>Vale a nota normal do serviço.</p>';return;}
+  if(d<=5){r.className='res ok';r.innerHTML='<span class="tag t-rule">Dispensado</span><h4>Não precisa de nota de adiantamento</h4><p>A campanha termina '+d+' dia(s) após o pagamento. Basta a nota normal do serviço.</p>'+x;return;}
+  const d5=new Date(P.getTime()+5*864e5), d3=new Date(Date.UTC(P.getUTCFullYear(),P.getUTCMonth()+1,3)), lim=d5<d3?d5:d3;
+  r.className='res mid'; r.innerHTML='<span class="tag" style="background:#fff;color:var(--blue)">Emitir</span><h4>Emitir a nota de adiantamento até '+fmt(lim)+'</h4><p>A campanha termina '+d+' dias depois do pagamento. O prazo é o que vier primeiro: 5 dias do pagamento ('+fmt(d5)+') ou dia 3 do mês seguinte ('+fmt(d3)+'). No fim da campanha, emite-se também a nota normal do serviço.</p>'+x; }
+['ap','af'].forEach(id=>$('#'+id).addEventListener('input',adv)); adv();
+
+/* bonus classifier */
+const Q={ s:{q:'O que foi dado faz parte do que a empresa vende?',h:'Ex.: inserções de mídia, para o Aqui Ads.',a:[['Sim','t'],['Não','BR']]},
+  t:{q:'É um teste de até 31 dias, de valor baixo, para o cliente conhecer o serviço?',h:'',a:[['Sim','AM'],['Não','b']]},
+  b:{q:'Foi dado no lugar de um desconto, na mesma nota da venda e sem depender de meta?',h:'',a:[['Sim','BO'],['Não','BT']]} };
+const R={ BR:['bad','Brinde: paga imposto','Não faz parte do que a empresa vende e foi dado com fim promocional.'],
+  AM:['ok','Amostra grátis: não paga','Mas as condições ainda serão regulamentadas. Até lá, use só com aval do jurídico.'],
+  BO:['ok','Bonificação: não paga','Está na mesma nota da venda e não depende de nada futuro.'],
+  BT:['mid','Bonificação: paga imposto','Foi dada em nota separada ou depende de meta ou renovação.'] };
+function clf(k){ const el=$('#clf');
+  if(R[k]){ const x=R[k]; el.innerHTML='<div class="kicker">Resultado</div><div class="res '+x[0]+'"><h4>'+x[1]+'</h4><p>'+x[2]+'</p></div><button class="btn ghost" style="margin-top:14px" id="clr">Refazer</button>'; $('#clr').onclick=()=>clf('s'); return; }
+  const q=Q[k]; el.innerHTML='<div class="kicker">Teste rápido · pergunta '+({s:1,t:2,b:3}[k])+'</div><h3 style="font-size:21px">'+q.q+'</h3>'+(q.h?'<p class="mini" style="margin:6px 0 0">'+q.h+'</p>':'')+'<div class="seg" style="margin-top:14px">'+q.a.map(a=>'<button data-n="'+a[1]+'">'+a[0]+'</button>').join('')+'</div>';
+  el.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>clf(b.dataset.n)); }
+clf('s');
+
+/* Aqui Ads scenarios */
+const S=[
+ {g:'Na venda',t:'Cliente pagou antes de a campanha terminar',tag:['t-rule','Nota de adiantamento'],v:'O imposto acompanha o pagamento',p:0,
+  d:['Usar a calculadora da página 1 para ver se precisa da nota de adiantamento e até quando.','Se a campanha termina em até 5 dias do pagamento, basta a nota normal do serviço.'],
+  n:['Esperar o fim da campanha para emitir nota de um pagamento recebido semanas antes.'],
+  w:'<span class="tag t-open">Em aberto</span> Na NFS-e, a nota de adiantamento ainda não funciona. Até lá, seguir a orientação do fiscal.'},
+ {g:'Na venda',t:'Dar inserções extras para fechar a venda',tag:['t-rule','Bonificação'],v:'Sem imposto, se estiver na nota da venda',p:0,
+  d:['Descrever as inserções bonificadas na mesma NFS-e da campanha vendida.','Tratar como substituição de desconto.'],
+  n:['Prometer as inserções em nota separada.','Condicionar o bônus a meta futura ou renovação: aí paga imposto.'],
+  w:'Inserções são o próprio serviço do Aqui Ads, por isso podem ser bonificação. Um presente que não é mídia é brinde e paga imposto.'},
+ {g:'Na venda',t:'Teste grátis para um novo cliente',tag:['t-open','Aguarda regra'],v:'Pode ser amostra grátis, com limite de 31 dias',p:0,
+  d:['Prazo fixo de até 31 dias e valor baixo.','Consultar o jurídico antes de oferecer.'],
+  n:['Oferecer teste longo, sem prazo definido ou de alto valor.'],
+  w:'<span class="tag t-open">Em aberto</span> As condições da amostra grátis ainda serão definidas pela Receita e pelo Comitê Gestor.'},
+ {g:'Depois da nota',t:'Cliente desistiu antes de a campanha ir ao ar',tag:['t-att','Depende do prazo'],v:'Faça o teste da página 2',p:1,
+  d:['No prazo e sem parcela paga ou vencida: pode cancelar a NFS-e e devolver o valor.','Fora do prazo: manter a NFS-e, formalizar o distrato e guardar o comprovante da devolução.'],
+  n:['Cancelar a NFS-e fora do prazo: multa de 33%.'],
+  w:'<span class="tag t-open">Em aberto</span> Fora do prazo, a NFS-e ainda não tem nota de crédito para registrar a desistência. Até lá, o fiscal define o procedimento provisório (decisão 3).'},
+ {g:'Depois da nota',t:'Cliente desistiu com a campanha no ar',tag:['t-att','Risco de 66%'],v:'Nunca cancelar a nota',p:1,
+  d:['Manter a NFS-e.','Devolver só a parte não veiculada, como no reembolso parcial.'],
+  n:['Cancelar a NFS-e, mesmo dentro do prazo.'],
+  w:'Com a campanha no ar, o serviço já foi prestado, ao menos em parte.'},
+ {g:'Depois da nota',t:'Reembolso parcial (interrupção ou tela com falha)',tag:['t-open','Lacuna na NFS-e'],v:'Manter a nota e registrar só o valor devolvido',p:1,
+  d:['Manter a NFS-e original.','Registrar o valor devolvido ligado à nota original (nota de crédito, quando existir na NFS-e).','Seguir a regra interna de reembolso do ISS (decisão 4).'],
+  n:['Cancelar e emitir uma nota nova com o valor menor.','Usar nota substituta: reembolso não é erro de emissão.'],
+  w:'O ISS continua existindo em 2027, e a devolução dele depende da prefeitura.'},
+ {g:'Depois da nota',t:'Mudou só a data da campanha',tag:['t-rule','Sem ação na nota'],v:'Ajustar a agenda e registrar no contrato',p:1,
+  d:['Ajustar no agendador.','Registrar a nova data por aditivo ou e-mail de aceite.'],
+  n:['Cancelar ou reemitir a nota.'],
+  w:'<span class="tag t-att">Atenção</span> Se a nova data leva o fim da campanha para <b>outro mês</b> ou de <b>2026 para 2027</b>, fale com o fiscal: muda o mês do imposto ou a alíquota (página 1, item 1).'},
+ {g:'Depois da nota',t:'Mudou a cidade da tela ou o valor',tag:['t-open','Depende do que mudou'],v:'Só a cidade: não muda o IBS/CBS. Valor: muda',p:1,
+  d:['Só a cidade: o IBS/CBS da publicidade segue o endereço de quem contrata, e não o da tela. Validar o ISS com o fiscal.','Valor aumentou: nota complementar pela diferença (formato com o fiscal).','Valor diminuiu: nota de crédito, com a mesma lacuna do reembolso parcial.'],
+  n:['Cancelar e reemitir só porque a praça mudou.'],
+  w:'Se a nota saiu com erro, a correção será por nota substituta, quando a regulamentação sair.'}
+];
+function scen(i){ let g='';
+  $('#slist').innerHTML=S.map((s,k)=>{let h=''; if(s.g!==g){g=s.g;h='<div class="sgrp">'+g+'</div>';} return h+'<button class="sb'+(k===i?' on':'')+'" data-i="'+k+'"><b>'+(k+1)+'</b><span>'+s.t+'</span></button>';}).join('');
+  $$('#slist .sb').forEach(b=>b.onclick=()=>scen(+b.dataset.i));
+  const s=S[i]; $('#sview').innerHTML='<div class="kicker">'+s.g+' · situação '+(i+1)+'</div><h3>'+s.t+'</h3><div class="verdict"><span class="tag '+s.tag[0]+'">'+s.tag[1]+'</span><b>'+s.v+'</b></div><div class="dodont"><div class="do"><h5>Faça</h5><ul>'+s.d.map(x=>'<li>'+x+'</li>').join('')+'</ul></div><div class="dont"><h5>Não faça</h5><ul>'+s.n.map(x=>'<li>'+x+'</li>').join('')+'</ul></div></div><p class="why">'+s.w+'</p><button class="golink" data-go="'+s.p+'">Ver a regra na página '+(s.p+1)+' ↗</button>'; }
+scen(0);
+
+/* internal decisions */
+const D=[
+ ['Como precificar campanhas vendidas em 2026 que terminam em 2027?','Essas campanhas pagam a CBS de 2027 (11,2%*), e não o 1% de teste de 2026.','Incluir a CBS de 2027 no preço ou prever cláusula de reajuste tributário.','Comercial + Jurídico'],
+ ['O sistema deve bloquear o cancelamento de notas?','Cancelar depois de a campanha ir ao ar ou de uma parcela ser paga gera multa de 66%.','Travar o cancelamento nesses casos e exigir aprovação do fiscal.','Produto + Fiscal'],
+ ['O que fazer em desistências e reembolsos enquanto a NFS-e não tem nota de crédito?','A lei exige uma nota de crédito, mas a NFS-e ainda não tem esse modelo.','Distrato assinado, registro interno vinculado à nota e orientação do fiscal caso a caso.','Fiscal + Jurídico'],
+ ['O reembolso devolve o valor cheio ou desconta o ISS?','O ISS pago à prefeitura nem sempre volta, ou volta só depois de um pedido.','Devolver o valor bruto e absorver o ISS, ou devolver o líquido e informar o cliente.','Financeiro + Jurídico'],
+ ['Quais são as regras para bônus e teste grátis?','Bônus fora da nota ou condicionado a meta paga imposto. O teste grátis ainda não tem condições definidas.','Bônus sempre na mesma nota e sem condição. Teste grátis só depois da regulamentação.','Comercial + Jurídico']];
+$('#decs').innerHTML=D.map((d,k)=>'<div class="dec"><div class="dn">'+(k+1)+'</div><div><h4>'+d[0]+'</h4><div class="dg"><div><small>Por que importa</small>'+d[1]+'</div><div><small>Opções</small>'+d[2]+'</div><div><small>Quem decide</small><span class="who">'+d[3]+'</span></div></div></div></div>').join('');
+
+const h=parseInt((location.hash||'').slice(1)); go(isNaN(h)?0:h-1);
+})();
+</script>
+
+</body>
+</html>
